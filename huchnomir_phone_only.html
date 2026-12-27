@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090817">
+<title>Гучномір — мобільна гра</title>
+<style>
+:root{--cyan:#35f3ff;--pink:#ff42b8;--yellow:#ffe45c;--green:#66ff9b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#34205e,#11102a 48%,#070711);color:#fff;font-family:system-ui,Arial,sans-serif}
+main{max-width:650px;margin:auto;padding:16px 14px calc(25px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 8px}
+h1{font-size:clamp(2.6rem,13vw,4.6rem);line-height:1;margin:5px 0;color:#fff;font-weight:1000;letter-spacing:.05em;text-shadow:0 0 12px var(--cyan),0 0 30px #287aff}
+.sub{font-size:.78rem;letter-spacing:.16em;color:#d3cafa}
+#status{text-align:center;color:#d3cafa;font-size:.9rem;min-height:2.5em;margin:12px 4px}
+.card{background:linear-gradient(150deg,#242143ee,#101020f5);border:1px solid #4b4775;border-radius:22px;padding:16px;box-shadow:0 10px 30px #0005}
+#turn{text-align:center;color:var(--yellow);font-size:1.4rem;font-weight:1000}
+.playername{text-align:center;font-size:1rem;color:#c8c4ee;margin-top:5px}
+.bigscore{text-align:center;font-size:clamp(3.2rem,18vw,5.8rem);font-weight:1000;line-height:1.2;color:var(--cyan);text-shadow:0 0 20px #35f3ff66;font-variant-numeric:tabular-nums}
+.meter{height:clamp(190px,33vh,300px);border-radius:17px;background:#080812;border:1px solid #514d79;padding:8px;display:flex;align-items:end;overflow:hidden;margin:10px 0;position:relative}
+.fill{height:0;width:100%;border-radius:11px;background:linear-gradient(to top,#38ff91,#f1ff58 55%,#ff5c86 82%,#ff38ee);box-shadow:0 0 24px #55ffb8;transition:height .05s linear}
+.meter:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to top,transparent 0 9%,#ffffff10 9.5% 10%)}
+.meterlabel{display:flex;justify-content:space-between;color:#aaa8cf;font-size:.72rem}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+button{border:0;border-radius:15px;padding:15px 10px;font-size:1rem;font-weight:950;cursor:pointer;background:var(--cyan);color:#070817;box-shadow:0 0 18px #35f3ff44;min-height:52px}
+button.pink{background:var(--pink);box-shadow:0 0 18px #ff42b844}
+button.gold{background:var(--yellow)}
+button.dark{background:#292747;color:#fff;border:1px solid #56547b;box-shadow:none}
+button:disabled{opacity:.35;cursor:not-allowed}
+#mic{width:100%;margin-top:12px}
+.scoreboard{margin-top:14px}
+.scoreboard h2{text-align:center;font-size:1rem;margin:0 0 10px;color:#d6d1ff}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 6px;border-bottom:1px solid #ffffff16;font-weight:750}
+td:last-child{text-align:right;color:var(--yellow);font-variant-numeric:tabular-nums}
+.current{color:var(--cyan)}
+#result{display:none;text-align:center;margin-top:14px;padding:17px;border:2px solid var(--yellow);border-radius:20px;background:#29213c;box-shadow:0 0 25px #ffe45e44}
+#result strong{display:block;color:var(--yellow);font-size:2rem}
+.hint{text-align:center;color:#b9b6d8;font-size:.8rem;line-height:1.5;margin:14px 5px}
+@media(max-height:700px){.meter{height:175px}.card{padding:12px}header{padding-top:2px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>ГУЧНОМІР</h1><div class="sub">📱 МОБІЛЬНА АРКАДНА ГРА • 4 ГРАВЦІ</div></header>
+<div id="status">Натисни кнопку нижче та дозволь доступ до мікрофона.</div>
+<section class="card">
+ <div id="turn">ГОТОВІ ДО ЗМАГАННЯ?</div>
+ <div class="playername" id="playername">ГРАВЕЦЬ 1</div>
+ <div class="bigscore" id="score">0%</div>
+ <div class="meter"><div class="fill" id="fill"></div></div>
+ <div class="meterlabel"><span>ТИХО</span><span>ДУЖЕ ГУЧНО!</span></div>
+ <div class="controls">
+  <button class="gold" id="start" disabled>▶ СТАРТ ЗАМІРУ</button>
+  <button class="pink" id="stop" disabled>■ СТОП</button>
+  <button class="dark" id="next" disabled>НАСТУПНИЙ →</button>
+  <button class="dark" id="reset">↻ НОВА ГРА</button>
+ </div>
+ <button id="mic">🎤 УВІМКНУТИ МІКРОФОН</button>
+</section>
+<section class="card scoreboard">
+ <h2>🏆 ТАБЛИЦЯ РЕЗУЛЬТАТІВ</h2>
+ <table><tbody id="rows">
+ <tr><td>🔹 Гравець 1</td><td>0 балів</td></tr><tr><td>💗 Гравець 2</td><td>0 балів</td></tr><tr><td>⭐ Гравець 3</td><td>0 балів</td></tr><tr><td>🟢 Гравець 4</td><td>0 балів</td></tr>
+ </tbody></table>
+</section>
+<div id="result"><div>🎉 ПЕРЕМОЖЕЦЬ</div><strong id="winner"></strong><div id="winnerScore"></div></div>
+<p class="hint">Грайте по черзі на одному телефоні. Натисни «Старт заміру», кричи, співай або плескай 3–5 секунд, а потім натисни «Стоп». Передай телефон наступному гравцю. Потрібен дозвіл мікрофона та HTTPS у браузері.</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), names=['Гравець 1','Гравець 2','Гравець 3','Гравець 4'];
+let ctx=null,analyser=null,stream=null,data=null,raf=0,idx=0,peak=[0,0,0,0],scores=[0,0,0,0],active=false;
+function render(){
+ $('playername').textContent=names[idx].toUpperCase();
+ $('score').textContent=Math.round(peak[idx])+'%';
+ $('fill').style.height=peak[idx]+'%';
+ $('rows').innerHTML=names.map((n,i)=>`<tr class="${i===idx?'current':''}"><td>${['🔹','💗','⭐','🟢'][i]} ${n}${i===idx?' ◀':''}</td><td>${scores[i]} балів</td></tr>`).join('');
+}
+function turn(){ $('turn').textContent=active?'ПОКАЖИ СВІЙ ГОЛОС!':`ХІД ${idx+1} З 4`;render();}
+async function enable(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('secure');
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  analyser=ctx.createAnalyser();analyser.fftSize=2048;ctx.createMediaStreamSource(stream).connect(analyser);data=new Uint8Array(analyser.fftSize);
+  $('mic').textContent='✓ МІКРОФОН ПІДКЛЮЧЕНО';$('mic').disabled=true;$('start').disabled=false;
+  $('status').textContent='Мікрофон готовий! Тримай телефон на однаковій відстані від кожного гравця.';
+ }catch(e){$('status').textContent=e.message==='secure'?'Відкрий гру в Chrome через HTTPS, щоб дозволити мікрофон.':'Надай Chrome дозвіл на використання мікрофона в налаштуваннях Android.';}
+}
+function sample(){
+ analyser.getByteTimeDomainData(data);let sum=0;for(let i=0;i<data.length;i++){let x=(data[i]-128)/128;sum+=x*x;}
+ const rms=Math.sqrt(sum/data.length),v=Math.min(100,Math.max(0,(rms*360-1.5)*1.15));
+ peak[idx]=Math.max(peak[idx],v);render();if(active)raf=requestAnimationFrame(sample);
+}
+function start(){if(!analyser)return;active=true;peak[idx]=0;$('start').disabled=true;$('stop').disabled=false;$('next').disabled=true;$('status').textContent='ЗАМІР ТРИВАЄ — ГОВОРИ ГОЛОСНО!';turn();sample();}
+function stop(){if(!active)return;active=false;cancelAnimationFrame(raf);scores[idx]=Math.round(peak[idx]);$('stop').disabled=true;$('start').disabled=true;$('next').disabled=false;$('status').textContent=`${names[idx]} набрав ${scores[idx]} балів!`;$('turn').textContent='ЧУДОВО!';render();}
+function next(){idx++;if(idx===4){let best=Math.max(...scores),w=scores.map((s,i)=>s===best?names[i]:null).filter(Boolean);$('winner').textContent=w.join(' / ');$('winnerScore').textContent=`Результат: ${best} балів`;$('result').style.display='block';$('turn').textContent='ГРУ ЗАВЕРШЕНО!';$('next').disabled=true;return;} $('start').disabled=!analyser;$('next').disabled=true;$('status').textContent='Передай телефон наступному гравцеві.';turn();}
+$('mic').onclick=enable;$('start').onclick=start;$('stop').onclick=stop;$('next').onclick=next;
+$('reset').onclick=()=>{active=false;cancelAnimationFrame(raf);idx=0;peak=[0,0,0,0];scores=[0,0,0,0];$('result').style.display='none';$('stop').disabled=true;$('next').disabled=true;$('start').disabled=!analyser;$('status').textContent=analyser?'Нова гра! Мікрофон готовий.':'Натисни кнопку та дозволь мікрофон.';turn();};
+turn();
+})();
+</script>
+</body>
+</html>
